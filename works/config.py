@@ -2,7 +2,7 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent / "output"
 
-SUBJECTS = range(1, 41)
+SUBJECTS = range(1, 51)
 RUNS = {"real": [3, 7, 11], "imagery": [4, 8, 12]}
 BAND = (13, 30)
 EPOCH = (0.5, 4.0)

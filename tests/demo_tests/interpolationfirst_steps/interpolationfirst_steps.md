@@ -1,6 +1,6 @@
 # interpolationfirst_steps: one picture per panel, interpolation before contrast
 
-Same pipeline as `interpolationfirst_demo`, but every panel is its own PNG.
+Every step of the `works/` pipeline drawn for one map, interpolation before contrast. Every panel is its own PNG.
 
 ```bash
 python tests/demo_tests/interpolationfirst_steps/interpolationfirst_steps.py   # pictures in output/

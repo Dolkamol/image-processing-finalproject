@@ -1,6 +1,6 @@
 """Interpolation-first pipeline, one PNG per picture (no multi-panel figures).
 
-Same steps as interpolationfirst_demo, but every panel is saved as its own image, in the style of the
+Every step of the works/ pipeline; every panel is saved as its own image, in the style of the
 step pictures (nose up, only C3 / Cz / C4 marked, colour bar "% ERD").
 Case: subject 25, real, left hand. A correctly predicted map that keeps 2 pieces after morphology
 (238 px on C4, 91 px between Cz and C4; mean about -2.5 and -2.8 % ERD, with strong red at C3),

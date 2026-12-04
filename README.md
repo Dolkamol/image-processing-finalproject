@@ -88,7 +88,11 @@ python works/run_all.py     # whole pipeline: table in the terminal, results.csv
 python works/check.py       # self-check on fake values with a known answer
 ```
 
-All settings are in `works/config.py`. Each file and folder is explained in [`works/docs/`](works/docs/README.md). `tests/demo_tests/interpolationfirst_steps/` draws one picture per step for one map.
+All settings are in `works/config.py`. Each file and folder is explained in [`works/docs/`](works/docs/README.md). [`tests/demo_tests/interpolationfirst_steps/`](tests/demo_tests/interpolationfirst_steps/interpolationfirst_steps.md) draws one picture per step for one map:
+
+```bash
+python tests/demo_tests/interpolationfirst_steps/interpolationfirst_steps.py   # pictures in tests/demo_tests/interpolationfirst_steps/output/
+```
 
 ### Pipeline
 
@@ -120,7 +124,7 @@ Why steps 3, 5 and 8 changed from the first pipeline:
 | `accuracy.png` | % correct per group, per condition and overall |
 | `results.csv` | One row per map: predicted hand, correct, centroid, distance to C3/Cz/C4 |
 
-### Settings of the image (from `tests/stepA2_make_all_images.py`)
+### Settings of the image
 
 Score: target contrast = mean value in a disk (r = 0.2) around the target electrode minus the rest of the head. More negative = clearer hotspot at the target.
 
@@ -174,6 +178,15 @@ How it compares with earlier versions:
 - Without a strength check, every map gets a hotspot, even a flat one.
 - The largest region is chosen by area, not strength.
 - Not done yet: artifact rejection and `n_trials` per map, and Dice overlap between real and imagery hotspots.
+
+## Repository layout
+
+```
+works/                                     the pipeline (run_all.py, check.py, config.py, one folder per step)
+works/docs/                                one page per folder
+tests/demo_tests/interpolationfirst_steps/ one picture per step for one map (subject 25, real, left hand)
+requirements.txt
+```
 
 ## Setup
 
