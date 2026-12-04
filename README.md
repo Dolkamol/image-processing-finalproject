@@ -88,10 +88,10 @@ python works/run_all.py     # whole pipeline: table in the terminal, results.csv
 python works/check.py       # self-check on fake values with a known answer
 ```
 
-All settings are in `works/config.py`. Each file and folder is explained in [`works/docs/`](works/docs/README.md). [`tests/demo_tests/interpolationfirst_steps/`](tests/demo_tests/interpolationfirst_steps/interpolationfirst_steps.md) draws one picture per step for one map:
+All settings are in `works/config.py`. Each file and folder is explained in [`works/docs/`](works/docs/README.md). [`tests/demo_tests/demo.md`](tests/demo_tests/demo.md) draws one picture per step for one map:
 
 ```bash
-python tests/demo_tests/interpolationfirst_steps/interpolationfirst_steps.py   # pictures in tests/demo_tests/interpolationfirst_steps/output/
+python tests/demo_tests/demo.py   # pictures in tests/demo_tests/output/
 ```
 
 ### Pipeline
@@ -184,7 +184,7 @@ How it compares with earlier versions:
 ```
 works/                                     the pipeline (run_all.py, check.py, config.py, one folder per step)
 works/docs/                                one page per folder
-tests/demo_tests/interpolationfirst_steps/ one picture per step for one map (subject 25, real, left hand)
+tests/demo_tests/demo.py one picture per step for one map (subject 25, real, left hand)
 requirements.txt
 ```
 
