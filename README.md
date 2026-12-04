@@ -156,7 +156,7 @@ For the same person and hand, the real and imagery centroids were a median of 0.
 
 ### Version table: first pipeline vs final
 
-Each change added one at a time, on the same 50 subjects and the same code (`python tests/version_compare.py`). "No hotspot" counts as wrong.
+Each change added one at a time, on the same 50 subjects and the same code. "No hotspot" counts as wrong.
 
 | Version | Left | Right | Real | Imagery | Overall | No hotspot |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -192,7 +192,6 @@ Each change added one at a time, on the same 50 subjects and the same code (`pyt
 works/                                     the pipeline (run_all.py, check.py, config.py, one folder per step)
 works/docs/                                one page per folder
 tests/demo_tests/demo.py                   one picture per step for one map (subject 25, real, left hand)
-tests/version_compare.py                   version table: first pipeline vs final, same subjects
 requirements.txt
 ```
 
