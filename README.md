@@ -2,9 +2,12 @@
 
 Class project for **EGBI443 Image Processing in Medicine**.
 
+**Authors:** Dolkamol Dechasilarak and Thus Pokabut, Department of Biomedical Engineering, Faculty of Engineering, Mahidol University
+**Instructor:** Asst. Prof. Dr. Panrasee Ritthipravat
+
 The project uses image processing on EEG scalp maps to find where beta power drops during real and imagined hand movement, and checks whether that spot is **C3**, the electrode our neurofeedback thesis trains.
 
-**Working title:** Does Motor Imagery Hit the Same Target as Real Movement? Locating Beta-Suppression Hotspots on EEG Scalp Maps Using Image Processing
+**Title:** Automated Detection of Beta-ERD Hotspots on EEG Topographic Maps for Real and Imagined Hand Movements
 
 ## Problem and motivation
 
@@ -17,12 +20,13 @@ If either fails, the feedback feels random to the participant, motivation falls,
 
 ## Research question and objectives
 
-**Question:** When people imagine a hand movement, does the beta-drop hotspot appear in the same place as during real movement, and is that place C3?
+**Question:** How accurately can hand-specific beta-ERD hotspots extracted via image processing predict real and imagined hand movements, and how closely do motor-imagery hotspot locations align with real-movement hotspots around C3 and C4?
 
 **Objectives**
 
-1. Build an image-processing pipeline that turns EEG into scalp-map images and locates the beta-drop hotspot on each map.
-2. Compare real and imagined hand movement on hotspot location, detection accuracy, and distance from C3.
+1. Build an image-processing system that converts EEG recordings into scalp-map images and locates the beta-drop hotspot on each map.
+2. Evaluate how the image-processing choices (interpolation method, Gaussian smoothing, threshold method and decision rule) affect the detected hotspot and the accuracy of predicting the hand.
+3. Compare real and imagined movement in terms of hotspot location.
 
 **Scoring:** "which hand?" is the scoring method, not the topic. A hotspot on the left side (near C3) should mean the right hand moved, and on the right side (near C4) the left hand. The dataset says which hand was used, so every map can be marked correct or incorrect.
 
@@ -54,8 +58,8 @@ The data include left- and right-hand movement, real and imagined. The thesis tr
           Front (nose)
               Fp1  Fp2
        F7   F3   Fz   F4   F8
-  A1  T3   [C3]  Cz   C4   T4  A2
-       T5   P3   Pz   P4   T6
+       T7  [C3]  Cz   C4   T8
+       P7   P3   Pz   P4   P8
               O1   O2
           Back
 
