@@ -1,6 +1,7 @@
 import csv
 
-COLUMNS = {"real L": ("real", "left"), "real R": ("real", "right"),
+COLUMNS = {"left": (None, "left"), "right": (None, "right"),
+           "real L": ("real", "left"), "real R": ("real", "right"),
            "imag L": ("imagery", "left"), "imag R": ("imagery", "right"),
            "real": ("real", None), "imagery": ("imagery", None), "overall": (None, None)}
 

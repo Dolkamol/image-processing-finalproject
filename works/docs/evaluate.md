@@ -4,7 +4,7 @@
 
 | Name | What it does |
 | --- | --- |
-| `COLUMNS` | The groups scored: real L, real R, imag L, imag R, real, imagery, overall |
+| `COLUMNS` | The groups scored: left, right, real L, real R, imag L, imag R, real, imagery, overall |
 | `score(rows, condition, hand)` | → (correct, total) for the maps of that group |
 | `print_results(rows)` | Terminal: one line per map (true hand → predicted, OK/WRONG, distance to C3/C4), then the accuracy table |
 | `save_csv(rows, path)` | `output/results.csv`, one row per map |

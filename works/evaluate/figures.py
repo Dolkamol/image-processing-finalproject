@@ -66,7 +66,7 @@ def plot_all(rows, path):
 
 def plot_accuracy(rows, path):
     cells = [score(rows, *w) for w in COLUMNS.values()]
-    fig, ax = plt.subplots(figsize=(9, 1.8))
+    fig, ax = plt.subplots(figsize=(11, 1.8))
     ax.imshow([[ok / n for ok, n in cells]], cmap="Greens", vmin=0, vmax=1, aspect="auto")
     for j, (ok, n) in enumerate(cells):
         ax.text(j, 0, f"{ok / n:.0%}\n{ok}/{n}", ha="center", va="center", color="white" if ok / n > 0.6 else "black")
