@@ -5,8 +5,8 @@
 | Name | What it is |
 | --- | --- |
 | `AXIS`, `GX`, `GY` | Pixel coordinates from −1 to 1 (head units), nose up |
-| `HEAD` | Mask of the head: radius `MASK_RADIUS` (0.9), the area the electrodes cover |
-| `flatten(channels)` | 3D electrode positions (colin27 montage) → 2D, by angle from the top of the head |
+| `HEAD` | Mask of the head: radius `MASK_RADIUS` (0.8), the area the electrodes cover |
+| `flatten(channels)` | 3D electrode positions (colin27 montage), centred on the Fpz–T7–Oz–T8 ring → 2D, by angle from the top of the head |
 | `XY` | 2D position of the 19 channels |
 | `ELECTRODES` | 2D position of C3, Cz, C4 (used to measure and predict) |
 | `make_map(values)` | 19 values → 128 × 128 map with a thin-plate spline. Pixel value = the value itself, not rescaled |

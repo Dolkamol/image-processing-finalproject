@@ -122,15 +122,15 @@ Why steps 3, 5 and 8 changed from the first pipeline:
 
 ### Settings of the image
 
-Score: target contrast = mean value in a disk (r = 0.2) around the target electrode minus the rest of the head. More negative = clearer hotspot at the target.
+Each setting was changed one at a time in the final pipeline, on subjects 1–50 (200 maps). The result is correct predictions out of 200. Every other setting stays at its chosen value.
 
-| Setting | Tested | Result | Chosen |
+| Setting | Tested (correct / 200) | Chosen | Why |
 | --- | --- | --- | --- |
-| Interpolation | linear / cubic / spline | same hotspot locations; linear/cubic add triangle edges | spline |
-| Gaussian blur | 3 / 7 / 15 | almost no change | 7 |
-| Laplacian | 0 / 0.3 / 0.6 | on and off gave the same accuracy (first pipeline, subjects 1–15) | off |
-| Mask radius | 1.0 / 0.9 | small change; keep only the area the electrodes cover | 0.8 in the final code (electrodes re-centred, outer ring at 0.72) |
-| Subtract mean | off / on | removes whole-head drops (S004, S005, S010) | on |
+| Interpolation | linear 167 / cubic 172 / spline 170 | spline | Cubic is 2 maps higher (within noise). Linear and cubic only cover the area inside the outer electrodes and add triangle edges; the spline is smooth everywhere |
+| Gaussian blur | 3 → 170 / 7 → 170 / 15 → 171 | 7 | Almost no change |
+| Laplacian sharpening (img − k · Laplacian) | 0 → 170 / 0.3 → 170 / 0.6 → 169 | off | No gain |
+| Mask radius | 1.0 → 159 / 0.9 → 166 / 0.8 → 170 | 0.8 | Keeps only the area the electrodes cover (electrodes re-centred, outer ring at 0.72) |
+| Subtract head mean | off 170 / on 170 | on | A percentile threshold ignores a constant shift, so the hotspot is the same; subtracting it only centres the colours on 0 |
 
 Maps are not scaled to −1…1: scaling makes weak imagery maps look as strong as real-movement maps and does not move a lowest-10% hotspot.
 
@@ -175,11 +175,14 @@ Each change added one at a time, on the same 50 subjects and the same code (`pyt
 ### Limitations
 
 - 50 people, one averaged map per person, condition and hand, so one map changes a group of 50 by 2%.
+- No held-out data: the pipeline changes and settings were chosen on the same subjects 1–50 that are scored, so 85% is likely a little optimistic.
+- PhysioNet is not the thesis setup: healthy volunteers, a 64-electrode cap of which 19 are kept, re-referenced to their own average. Our BrainMaster recordings may behave differently. The PhysioNet imagery instruction also does not say whether imagery was kinesthetic (KMI) or visual.
 - No artifact rejection: trials with eye blinks, eye movements or jaw clenching are averaged in. `n_trials` per map is not recorded.
 - 19 electrodes only: values between electrodes are interpolated, so a hotspot can only be located at the scale of electrode positions.
+- The hotspot is found on the contrast map, so it marks where the drop is **bigger for this hand than for the other**, not where the raw drop is deepest. Distance to C3 is measured on this relative map.
 - The contrast needs both the left and right map of the same person, and answers "which of these two is the left hand?", an easier question than labelling one map alone.
 - The central strip removes frontal and posterior artifacts, but a real hotspot outside the strip cannot be found.
-- Without a strength check, every map gets a hotspot, even a flat one.
+- Without a strength check, almost every map gets a hotspot, even a flat one. The only exception is S010 imagery R: its lowest 10% is in thin pieces that the opening removes.
 - The largest region is chosen by area, not strength.
 - Not done yet: Dice overlap between real and imagery hotspots.
 

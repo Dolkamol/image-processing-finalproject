@@ -42,13 +42,14 @@ EEG (PhysioNet) ─ signal_processing/ ─> eeg_input → beta_erd: 19 ERD% valu
 
 | Setting | Value | Meaning |
 | --- | --- | --- |
-| `SUBJECTS` | 1–10 | PhysioNet subjects |
+| `SUBJECTS` | 1–50 | PhysioNet subjects |
 | `RUNS` | real 3, 7, 11; imagery 4, 8, 12 | Runs per condition |
 | `BAND`, `EPOCH` | 13–30 Hz, 0.5–4 s | Beta band, time window after the cue |
 | `CHANNELS` | 19 | The BrainMaster electrodes |
-| `SIZE`, `MASK_RADIUS` | 128, 0.9 | Map size in pixels, head radius |
+| `SIZE`, `MASK_RADIUS` | 128, 0.8 | Map size in pixels, radius of the head mask |
+| `HEAD_RADIUS` | 0.8 | Radius of the head outline drawn in the figures |
 | `BLUR` | 7 | Gaussian kernel (pixels) |
-| `STRIP` | 0.30 | Half-width of the central strip (C3 to Cz is about 0.45) |
+| `STRIP` | 0.30 | Half-width of the central strip (C3 to Cz is about 0.36) |
 | `TOP_PERCENT` | 10 | Share of the strip kept by the threshold |
 | `KERNEL_FRACTION` | 0.06 | Morphology kernel, as a share of the head diameter (7 px) |
 
