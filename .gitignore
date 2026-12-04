@@ -1,0 +1,32 @@
+# EEG data files
+*.edf
+*.EDF
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Virtual environment
+.venv/
+venv/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Generated test plots
+tests/**/output/
+
+*.nii.gz
+*.npy
+
+*.npz
+tests/**/*.png
+works/output/
+
+# Office lock files
+~$*
