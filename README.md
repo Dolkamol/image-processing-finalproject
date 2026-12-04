@@ -64,18 +64,14 @@ The data include left- and right-hand movement, real and imagined. The thesis tr
 
 ## Data
 
-| Role | Dataset | People | Electrodes | What it gives |
-| --- | --- | --- | --- | --- |
-| Main | [PhysioNet EEG Motor Movement/Imagery](https://physionet.org/content/eegmmidb/1.0.0/) (Schalk, 2009) | 109 | 64, 10-10 system, 160 Hz, EDF+ | Real and imagined left/right fist in the same session |
-| Check | [Cho et al. 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5493744) | 52 | 64 | Left/right hand imagery (100–120 trials per class) plus 20 real-movement trials, and recorded noise such as jaw clenching |
-| Optional | [Ofner et al. 2017](https://doi.org/10.1371/journal.pone.0182578) | 15 | 61 | Right-arm movements, real and imagined, on separate days |
-| Demo | Team's own pilot (BrainMaster Discovery 24) | 1 | 24 | Shows the pipeline on the thesis setup; the October pilot has no event markers |
+| Dataset | People used | Electrodes | What it gives |
+| --- | --- | --- | --- |
+| [PhysioNet EEG Motor Movement/Imagery](https://physionet.org/content/eegmmidb/1.0.0/) (Schalk et al., 2004; Goldberger et al., 2000) | Subjects 1–50 (of 109) | 64 recorded (10-10 system, 160 Hz, EDF+); 19 used | Real and imagined left/right fist in the same session |
 
-- **PhysioNet runs:** 3, 7, 11 = real; 4, 8, 12 = imagined. In these runs, T0 = rest, T1 = left fist, T2 = right fist.
-- **Electrodes:** to match the thesis setup, the plan is to keep only the electrodes the BrainMaster records (still to be confirmed). PhysioNet uses the newer names **T7/T8** for T3/T4 and **P7/P8** for T5/T6; the other 15 of the 19 names match.
-- **Size:** each run file is about 2.5 MB, so 6 runs × 109 people ≈ 1.6 GB. 10–20 people are enough to build and test the pipeline.
-- **Maps:** one per person per condition (trials averaged), about 109 × 4 = 436 from PhysioNet.
-- **Loading:** PhysioNet loads through `mne.datasets.eegbci` or MOABB; Cho 2017 loads through MOABB. Local `.edf` files are excluded by `.gitignore` because they are large, so get them separately and put them in the repo root.
+- **Runs:** 3, 7, 11 = real movement; 4, 8, 12 = imagery. In these runs, T0 = rest, T1 = left fist, T2 = right fist.
+- **Electrodes:** only the 19 electrodes that our BrainMaster amplifier records: Fp1, Fp2, F7, F3, Fz, F4, F8, T7, C3, Cz, C4, T8, P7, P3, Pz, P4, P8, O1, O2. PhysioNet uses the newer names **T7/T8** for T3/T4 and **P7/P8** for T5/T6.
+- **Maps:** one per person × condition × hand (trials averaged): 50 × 2 × 2 = 200 maps.
+- **Loading:** `mne.datasets.eegbci` downloads the files on the first run (about 2.4 MB per run file, so about 0.7 GB for 50 subjects) and keeps them in `~/mne_data`.
 
 ## Method
 
@@ -99,9 +95,9 @@ python tests/demo_tests/interpolationfirst_steps/interpolationfirst_steps.py   #
 | Step | File | What it does |
 | --- | --- | --- |
 | 1. EEG → ERD% | `works/signal_processing/` (`eeg_input.py`, `beta_erd.py`) | PhysioNet runs 3, 7, 11 (real) and 4, 8, 12 (imagery); 19 BrainMaster electrodes; common average reference; beta power (13–30 Hz) in 0.5–4 s epochs; ERD% = (task − rest) / rest × 100 against T0 rest; left and right trials averaged separately |
-| 2. Scalp image | `works/image_formation/interpolation.py` | 2D projection of the electrodes → thin-plate spline onto a 128 × 128 grid for each hand, not rescaled |
+| 2. Scalp image | `works/image_formation/interpolation.py` | 2D projection of the electrodes (centred on the Fpz–T7–Oz–T8 ring) → thin-plate spline onto a 128 × 128 grid for each hand, not rescaled |
 | 3. L/R contrast | `works/image_formation/lr_contrast.py` | This hand's map minus the mean map of both hands (same person, same condition), pixel by pixel |
-| 4. Smooth | `works/preprocessing/gaussian_blur.py` | Subtract the head mean → Gaussian blur 7 × 7 → head mask (radius 0.9) |
+| 4. Smooth | `works/preprocessing/gaussian_blur.py` | Subtract the head mean → Gaussian blur 7 × 7 → head mask (radius 0.8) |
 | 5. Central strip | `works/preprocessing/central_strip.py` | Search only within ±0.30 of the C3–Cz–C4 line |
 | 6. Threshold | `works/hotspot_detection/threshold.py` | Lowest 10% of the strip |
 | 7. Morphology | `works/hotspot_detection/morphology.py` | Close then open, elliptical kernel 6% of the head diameter (7 px) |
@@ -133,51 +129,59 @@ Score: target contrast = mean value in a disk (r = 0.2) around the target electr
 | Interpolation | linear / cubic / spline | same hotspot locations; linear/cubic add triangle edges | spline |
 | Gaussian blur | 3 / 7 / 15 | almost no change | 7 |
 | Laplacian | 0 / 0.3 / 0.6 | on and off gave the same accuracy (first pipeline, subjects 1–15) | off |
-| Mask radius | 1.0 / 0.9 | small change; 0.9 = area the electrodes cover | 0.9 |
+| Mask radius | 1.0 / 0.9 | small change; keep only the area the electrodes cover | 0.8 in the final code (electrodes re-centred, outer ring at 0.72) |
 | Subtract mean | off / on | removes whole-head drops (S004, S005, S010) | on |
 
 Maps are not scaled to −1…1: scaling makes weak imagery maps look as strong as real-movement maps and does not move a lowest-10% hotspot.
 
-### Which value goes on the map (still open)
-
-| Option | What it shows | Pros | Cons |
-| --- | --- | --- | --- |
-| ERD% (used now) | Average size of the beta drop, movement vs rest | Simple; the thesis already computes it for calibration | Ignores how consistent the drop is from trial to trial |
-| Signed r² | How reliably beta separates movement trials from rest trials | Matches the neurofeedback's moment-to-moment decisions; standard for electrode choice in BCI2000 | Plain r² has no direction, so the signed version is needed to keep only drops |
-
-Either way, threshold the numeric grid, never the coloured picture. Show the map with a two-colour scale (blue = drop) rather than jet, since jet is not ordered by brightness.
-
 ## Results
 
-PhysioNet subjects 1–10, 40 maps (10 per group). Accuracy = correct predictions of the hand (`python works/run_all.py`).
+PhysioNet subjects 1–50, 200 maps (50 per group). Accuracy = correct predictions of the hand (`python works/run_all.py`).
 
-| Real L | Real R | Imagery L | Imagery R | Real | Imagery | Overall |
+| Left | Right | Real L | Real R | Imagery L | Imagery R | Real | Imagery | Overall |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 84% (84/100) | 86% (86/100) | 88% (44/50) | 88% (44/50) | 80% (40/50) | 84% (42/50) | **88% (88/100)** | **82% (82/100)** | **85% (170/200)** |
+
+- **Real movement:** 88/100 correct. **Imagery:** 82/100. Both are far above chance (50%; p < 0.001, binomial test).
+- **No hand bias:** left 84% and right 86%.
+- **Wrong maps:** 30 of 200 (12 real, 18 imagery). One map (S010 imagery right) gave no hotspot.
+- **Hotspot location** (`results.csv`, distance from the centroid to the expected electrode: C3 for the right hand, C4 for the left; 1 step = C3–Cz):
+
+| | Median distance | Mean distance | Within 1 step |
+| --- | --- | --- | --- |
+| Real movement | 0.67 steps | 0.81 steps | 84/100 |
+| Imagery | 0.77 steps | 0.94 steps | 76/99 |
+
+For the same person and hand, the real and imagery centroids were a median of 0.82 steps apart (59 of 99 pairs within 1 step), and both conditions predicted the same hand in 80 of 100 pairs.
+
+### Version table: first pipeline vs final
+
+Each change added one at a time, on the same 50 subjects and the same code (`python tests/version_compare.py`). "No hotspot" counts as wrong.
+
+| Version | Left | Right | Real | Imagery | Overall | No hotspot |
 | --- | --- | --- | --- | --- | --- | --- |
-| 100% (10/10) | 100% (10/10) | 80% (8/10) | 90% (9/10) | **100% (20/20)** | **85% (17/20)** | **92% (37/40)** |
+| A. First pipeline: plain map, whole head, strength check (mean ERD% in the hotspot ≤ −10) | 63% | 77% | 76% | 64% | 70% (140/200) | 9 |
+| B. A + left/right contrast | 70% | 67% | 73% | 64% | 68% (137/200) | 44 |
+| C. B + central strip | 74% | 71% | 82% | 63% | 72% (145/200) | 38 |
+| **D. C without the strength check (final)** | **84%** | **86%** | **88%** | **82%** | **85% (170/200)** | **1** |
+| No image: C3 vs C4 ERD% | 64% | 81% | 75% | 70% | 72% (145/200) | 0 |
+| No image: C3 vs C4 after the contrast | 90% | 90% | 90% | 90% | 90% (180/200) | 0 |
 
-Wrong maps: S003 imagery right, S005 imagery left, S009 imagery left. All three are imagery.
-
-How it compares with earlier versions:
-
-| Version | Subjects | Real | Imagery | Overall |
-| --- | --- | --- | --- | --- |
-| First pipeline: plain map, whole head, strength check | 1–15 | 80% | 63% | 72% (43/60) |
-| Baseline: C3 vs C4 ERD%, no image | 1–15 | 67% | 67% | 67% (40/60) |
-| Current method | 1–11 | 95% | 77% | 86% (38/44) |
-| Current method | 1–40 | 88% | 85% | 86% (138/160) |
-| Current method, from PNG pictures | 1–40 | 88% | 85% | 86% (138/160), same answer as numbers on 160/160 |
-
-- **Real movement:** 20/20 correct on subjects 1–10.
-- **Imagery:** 17/20 (85%). By chance (50%), 17 or more of 20 happens about 0.1% of the time. Imagery points the same way as real movement, with weaker contrasts.
-- **The contrast is what made the difference:** on subjects 1–11, imagery left went from 36% (old) to 73% (new), because the plain map almost always said "right hand".
+- **A is biased towards "right hand"** (left 63% vs right 77%; imagery left 50%): many people drop at C3 for both hands.
+- **B and C alone do not help much,** because the strength check rejects many contrast maps as "no hotspot" (44 and 38): the contrast shows a difference between hands, so the raw drop in its hotspot is often weaker than −10%.
+- **D (final)** keeps the contrast and the strip and drops the check: 85%, no hand bias, 1 map without a hotspot.
+- **No image after the contrast (90%)** is slightly more accurate than the image method (85%). Its left and right maps are exact opposites, so each person's pair is always both right or both wrong. The image steps add **where** the drop is (centroid, distance to C3), not a higher accuracy.
 
 ### Limitations
 
-- 10 people, one averaged map each per condition, so one map changes a group by 10%.
-- The method needs both the left and right map of the same person, and answers "which of these two is the left hand?", an easier question than labelling one map alone.
+- 50 people, one averaged map per person, condition and hand, so one map changes a group of 50 by 2%.
+- No artifact rejection: trials with eye blinks, eye movements or jaw clenching are averaged in. `n_trials` per map is not recorded.
+- 19 electrodes only: values between electrodes are interpolated, so a hotspot can only be located at the scale of electrode positions.
+- The contrast needs both the left and right map of the same person, and answers "which of these two is the left hand?", an easier question than labelling one map alone.
+- The central strip removes frontal and posterior artifacts, but a real hotspot outside the strip cannot be found.
 - Without a strength check, every map gets a hotspot, even a flat one.
 - The largest region is chosen by area, not strength.
-- Not done yet: artifact rejection and `n_trials` per map, and Dice overlap between real and imagery hotspots.
+- Not done yet: Dice overlap between real and imagery hotspots.
 
 ## Repository layout
 
@@ -185,6 +189,7 @@ How it compares with earlier versions:
 works/                                     the pipeline (run_all.py, check.py, config.py, one folder per step)
 works/docs/                                one page per folder
 tests/demo_tests/interpolationfirst_steps/ one picture per step for one map (subject 25, real, left hand)
+tests/version_compare.py                  version table: first pipeline vs final, same subjects
 requirements.txt
 ```
 
