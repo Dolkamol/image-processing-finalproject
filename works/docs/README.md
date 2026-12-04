@@ -1,6 +1,6 @@
 # works/: overview
 
-`works/` finds the beta-drop hotspot on each EEG scalp map and uses its position to predict which hand moved. The method is demo03's ("L/R contrast, central strip, no strength check"). The old pipeline is kept in `tests/demo05_tests/`.
+`works/` finds the beta-drop hotspot on each EEG scalp map and uses its position to predict which hand moved. The method is "L/R contrast, central strip, no strength check".
 
 Run from the repo root:
 
@@ -13,7 +13,7 @@ python works/check.py     # self-check on fake values with a known answer (no EE
 
 ```
 EEG (PhysioNet) ─ signal_processing/ ─> eeg_input → beta_erd: 19 ERD% values per subject × condition × hand
-   ─ image_formation/ ─> lr_contrast (this hand minus the person's mean of both hands) → interpolation (128 × 128 map)
+   ─ image_formation/ ─> interpolation (128 × 128 map per hand) → lr_contrast (this hand's map minus the mean map of both hands)
    ─ preprocessing/ ─> gaussian_blur → central_strip
    ─ hotspot_detection/ ─> threshold (lowest 10%) → morphology (close/open) → region (largest piece = hotspot)
    ─ measurement/ ─> centroid → distance to C3 / Cz / C4
@@ -29,7 +29,7 @@ EEG (PhysioNet) ─ signal_processing/ ─> eeg_input → beta_erd: 19 ERD% valu
 | `run_all.py` | Runs the whole chain on every map and writes the output | below |
 | `check.py` | Fake values with a known answer; fails loudly if a step breaks the logic | below |
 | `signal_processing/` | EEG input → beta ERD% per electrode | [signal_processing.md](signal_processing.md) |
-| `image_formation/` | L/R contrast, interpolation to a scalp map | [image_formation.md](image_formation.md) |
+| `image_formation/` | Interpolation to a scalp map, L/R contrast | [image_formation.md](image_formation.md) |
 | `preprocessing/` | Gaussian blur, central strip | [preprocessing.md](preprocessing.md) |
 | `hotspot_detection/` | Threshold, morphology, region | [hotspot_detection.md](hotspot_detection.md) |
 | `measurement/` | Centroid and distances | [measurement.md](measurement.md) |
@@ -54,7 +54,7 @@ EEG (PhysioNet) ─ signal_processing/ ─> eeg_input → beta_erd: 19 ERD% valu
 
 ### run_all.py
 
-`detect(map)` does gaussian blur → threshold → close/open → largest region → centroid. `main()` loads the ERD% values, builds the contrast map of every subject × condition × hand, runs `detect`, measures, predicts, then prints and saves everything.
+`detect(map)` does gaussian blur → threshold → close/open → largest region → centroid. `main()` loads the ERD% values, makes the map of every subject × condition × hand, takes the contrast of each against the mean map of both hands, runs `detect`, measures, predicts, then prints and saves everything.
 
 ### check.py
 

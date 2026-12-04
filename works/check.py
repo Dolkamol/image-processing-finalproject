@@ -17,8 +17,8 @@ cases = {
     "both hands drop at C3, more for right": (drop_at("C3", -20), drop_at("C3", -40)),
 }
 for name, (left, right) in cases.items():
-    values = {(1, "real", "left"): left, (1, "real", "right"): right}
-    for key in values:
-        point = detect(make_map(contrast(values, key)))[2]
-        assert nearest(distances(point)) == key[2], (name, key, point)
+    maps = {"left": make_map(left), "right": make_map(right)}
+    for hand in maps:
+        point = detect(contrast(maps, hand))[2]
+        assert nearest(distances(point)) == hand, (name, hand, point)
 print("all checks passed")

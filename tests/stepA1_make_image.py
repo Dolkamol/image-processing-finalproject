@@ -29,11 +29,11 @@ channels, erd = list(one.channel), one.erd_percent.to_numpy()
 
 # 2. electrode positions on a flat head: project the 3D cap positions from above (nose = up)
 pos3d = mne.channels.make_standard_montage("standard_1005").get_positions()["ch_pos"]
-xyz = np.array([pos3d[ch] for ch in channels])
+xyz = np.array([pos3d[ch] for ch in channels]) - np.mean([pos3d[c] for c in ["Fpz", "T7", "Oz", "T8"]], axis=0)  # head centre
 xyz = xyz / np.linalg.norm(xyz, axis=1, keepdims=True)        # points on a unit sphere
 angle_from_top = np.arccos(xyz[:, 2])                         # 0 at the top of the head (Cz)
 direction = np.arctan2(xyz[:, 1], xyz[:, 0])
-xy = np.c_[np.cos(direction), np.sin(direction)] * angle_from_top[:, None] / (np.pi / 2) * 0.9   # head edge = radius 1
+xy = np.c_[np.cos(direction), np.sin(direction)] * angle_from_top[:, None] / (np.pi / 2) * 0.72   # Fpz-T7-Oz-T8 ring = 0.72, Nasion-Inion = 0.9
 
 # 3. interpolate: estimate the value at every pixel from the 19 electrodes
 grid_x, grid_y = np.meshgrid(np.linspace(-1, 1, SIZE), np.linspace(-1, 1, SIZE))

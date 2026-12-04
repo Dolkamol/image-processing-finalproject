@@ -88,15 +88,15 @@ python works/run_all.py     # whole pipeline: table in the terminal, results.csv
 python works/check.py       # self-check on fake values with a known answer
 ```
 
-All settings are in `works/config.py`. Each file and folder is explained in [`works/docs/`](works/docs/README.md). Earlier versions are kept in `tests/` (demo01–demo04; demo05 = the previous `works/`).
+All settings are in `works/config.py`. Each file and folder is explained in [`works/docs/`](works/docs/README.md). `tests/demo_tests/interpolationfirst_steps/` draws one picture per step for one map.
 
 ### Pipeline
 
 | Step | File | What it does |
 | --- | --- | --- |
 | 1. EEG → ERD% | `works/signal_processing/` (`eeg_input.py`, `beta_erd.py`) | PhysioNet runs 3, 7, 11 (real) and 4, 8, 12 (imagery); 19 BrainMaster electrodes; common average reference; beta power (13–30 Hz) in 0.5–4 s epochs; ERD% = (task − rest) / rest × 100 against T0 rest; left and right trials averaged separately |
-| 2. L/R contrast | `works/image_formation/lr_contrast.py` | This hand's ERD% minus the person's mean of both hands (same condition) |
-| 3. Scalp image | `works/image_formation/interpolation.py` | 2D projection of the electrodes → thin-plate spline onto a 128 × 128 grid, not rescaled |
+| 2. Scalp image | `works/image_formation/interpolation.py` | 2D projection of the electrodes → thin-plate spline onto a 128 × 128 grid for each hand, not rescaled |
+| 3. L/R contrast | `works/image_formation/lr_contrast.py` | This hand's map minus the mean map of both hands (same person, same condition), pixel by pixel |
 | 4. Smooth | `works/preprocessing/gaussian_blur.py` | Subtract the head mean → Gaussian blur 7 × 7 → head mask (radius 0.9) |
 | 5. Central strip | `works/preprocessing/central_strip.py` | Search only within ±0.30 of the C3–Cz–C4 line |
 | 6. Threshold | `works/hotspot_detection/threshold.py` | Lowest 10% of the strip |
@@ -106,7 +106,7 @@ All settings are in `works/config.py`. Each file and folder is explained in [`wo
 | 10. Predict | `works/predict_hand/nearest.py` | Nearer C3 = right hand, nearer C4 = left hand |
 | 11. Evaluate | `works/evaluate/` | Terminal table, `results.csv`, one figure per person, all people side by side, accuracy figure |
 
-Why steps 2, 5 and 8 changed from the first pipeline (tested in demo02/demo03):
+Why steps 3, 5 and 8 changed from the first pipeline:
 1. **Contrast.** Many people drop at C3 for both hands, so a single map almost always said "right hand". Subtracting the person's mean leaves where the drop is bigger for this hand.
 2. **Strip.** The strongest left/right difference was often at the forehead or back of the head (eyes, vision), not the hand.
 3. **No strength check.** The contrast measures the difference between hands, not the size of the drop, so the −10% check threw away good answers.
@@ -128,7 +128,7 @@ Score: target contrast = mean value in a disk (r = 0.2) around the target electr
 | --- | --- | --- | --- |
 | Interpolation | linear / cubic / spline | same hotspot locations; linear/cubic add triangle edges | spline |
 | Gaussian blur | 3 / 7 / 15 | almost no change | 7 |
-| Laplacian | 0 / 0.3 / 0.6 | on and off gave the same accuracy (demo01 pipeline, subjects 1–15) | off |
+| Laplacian | 0 / 0.3 / 0.6 | on and off gave the same accuracy (first pipeline, subjects 1–15) | off |
 | Mask radius | 1.0 / 0.9 | small change; 0.9 = area the electrodes cover | 0.9 |
 | Subtract mean | off / on | removes whole-head drops (S004, S005, S010) | on |
 
@@ -157,11 +157,11 @@ How it compares with earlier versions:
 
 | Version | Subjects | Real | Imagery | Overall |
 | --- | --- | --- | --- | --- |
-| First pipeline (demo05 snapshot): plain map, whole head, strength check | 1–15 | 80% | 63% | 72% (43/60) |
+| First pipeline: plain map, whole head, strength check | 1–15 | 80% | 63% | 72% (43/60) |
 | Baseline: C3 vs C4 ERD%, no image | 1–15 | 67% | 67% | 67% (40/60) |
-| Current method (demo03) | 1–11 | 95% | 77% | 86% (38/44) |
-| Current method (demo03) | 1–40 | 88% | 85% | 86% (138/160) |
-| Current method, from PNG pictures (demo04) | 1–40 | 88% | 85% | 86% (138/160), same answer as numbers on 160/160 |
+| Current method | 1–11 | 95% | 77% | 86% (38/44) |
+| Current method | 1–40 | 88% | 85% | 86% (138/160) |
+| Current method, from PNG pictures | 1–40 | 88% | 85% | 86% (138/160), same answer as numbers on 160/160 |
 
 - **Real movement:** 20/20 correct on subjects 1–10.
 - **Imagery:** 17/20 (85%). By chance (50%), 17 or more of 20 happens about 0.1% of the time. Imagery points the same way as real movement, with weaker contrasts.

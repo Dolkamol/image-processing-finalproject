@@ -17,13 +17,12 @@ import numpy as np
 WORKS = Path(__file__).resolve().parents[3] / "works"
 sys.path.insert(0, str(WORKS))
 
-from config import BAND, BLUR, CHANNELS, EPOCH, RUNS, STRIP, TOP_PERCENT  # noqa: E402
+from config import BAND, BLUR, CHANNELS, EPOCH, HEAD_RADIUS, RUNS, STRIP, TOP_PERCENT  # noqa: E402
 from evaluate.figures import draw  # noqa: E402
 from hotspot_detection.morphology import KERNEL, SIZE as KSIZE, _apply  # noqa: E402
 from hotspot_detection.region import largest_region  # noqa: E402
 from hotspot_detection.threshold import threshold  # noqa: E402
-from image_formation.interpolation import AXIS, ELECTRODES, HEAD, MASK_RADIUS, XY, make_map, to_head  # noqa: E402
-from image_formation.lr_contrast import contrast  # noqa: E402
+from image_formation.interpolation import AXIS, ELECTRODES, HEAD, XY, make_map, to_head  # noqa: E402
 from measurement.centroid import centroid  # noqa: E402
 from measurement.distance import STEP, distances  # noqa: E402
 from predict_hand.nearest import nearest  # noqa: E402
@@ -38,12 +37,18 @@ MARKS = {"C3": "orange", "Cz": "white", "C4": "violet"}
 EXTENT = (-1, 1, -1, 1)
 
 
+def contrast(values, key):
+    subject, condition, _ = key
+    mean = (values[(subject, condition, "left")] + values[(subject, condition, "right")]) / 2
+    return values[key] - mean
+
+
 # ---------- drawing helpers ----------
 
 def head(ax, labels=False):
     """Head outline, nose, and electrode dots (C3/Cz/C4 coloured)."""
-    ax.add_patch(plt.Circle((0, 0), MASK_RADIUS, fill=False, color="black", lw=1))
-    ax.plot([-0.08, 0, 0.08], [MASK_RADIUS - 0.01, MASK_RADIUS + 0.08, MASK_RADIUS - 0.01], color="black", lw=1)
+    ax.add_patch(plt.Circle((0, 0), HEAD_RADIUS, fill=False, color="black", lw=1))
+    ax.plot([-0.08, 0, 0.08], [HEAD_RADIUS - 0.01, HEAD_RADIUS + 0.08, HEAD_RADIUS - 0.01], color="black", lw=1)
     for ch, (x, y) in zip(CHANNELS, XY):
         color = MARKS.get(ch, "black")
         ax.plot(x, y, "o", ms=6 if ch in MARKS else 3, color=color, mec="black")

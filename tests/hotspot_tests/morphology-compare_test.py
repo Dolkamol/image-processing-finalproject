@@ -5,8 +5,14 @@ import cv2
 import matplotlib.pyplot as plt
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "demo01_tests" / "hotspot-detection_demo01"))
-from threshold_demo01 import DATA_DIR, MAPS, load_map, threshold
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "works"))
+from hotspot_detection.threshold import threshold
+from image_formation.interpolation import HEAD, make_map
+from image_formation.lr_contrast import contrast
+from preprocessing.gaussian_blur import blur
+from signal_processing.beta_erd import load_values
+
+MAPS = [(1, "real", "left"), (1, "real", "right"), (1, "imagery", "left"), (1, "imagery", "right")]
 
 KERNEL_FRACTION = 0.06      # kernel diameter / diameter of the head mask
 METHODS = ["Erode", "Dilate", "Open", "Close", "Open-close", "Close-open"]
@@ -44,9 +50,12 @@ def region_sizes(mask):
 if __name__ == "__main__":
     columns = ["Threshold", *METHODS]
     fig, axes = plt.subplots(len(MAPS), len(columns), figsize=(16, 9))
-    for row, name in zip(axes, MAPS):
-        _, values, head = load_map(DATA_DIR / f"{name}.png")
-        _, mask = threshold(values, head)
+    values = load_values()
+    head = HEAD
+    for row, (subject, condition, hand) in zip(axes, MAPS):
+        name = f"S{subject:03d} {condition} {hand}"
+        maps = {h: make_map(values[(subject, condition, h)]) for h in ("left", "right")}
+        mask = threshold(blur(contrast(maps, hand)))
         print(f"{name}: kernel {make_kernel(head).shape[0]} px")
         for ax, method in zip(row, columns):
             result = mask if method == "Threshold" else morphology(mask, head, method)

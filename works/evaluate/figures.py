@@ -1,9 +1,9 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
-from config import STRIP
+from config import HEAD_RADIUS, STRIP
 from evaluate.compare import COLUMNS, score
-from image_formation.interpolation import AXIS, ELECTRODES, MASK_RADIUS
+from image_formation.interpolation import AXIS, ELECTRODES
 
 GROUPS = [("real", "left"), ("real", "right"), ("imagery", "left"), ("imagery", "right")]
 MARKS = {"C3": "orange", "Cz": "white", "C4": "violet"}
@@ -16,7 +16,7 @@ def draw(ax, r, title, colorbar=False):
     im = ax.imshow(r["img"], cmap="RdBu_r", vmin=-vmax, vmax=vmax, origin="lower", extent=(-1, 1, -1, 1))
     if colorbar:
         plt.colorbar(im, ax=ax, fraction=0.046, pad=0.02, label="% ERD").ax.tick_params(labelsize=7)
-    ax.add_patch(plt.Circle((0, 0), MASK_RADIUS, fill=False, color="black", lw=1))
+    ax.add_patch(plt.Circle((0, 0), HEAD_RADIUS, fill=False, color="black", lw=1))
     for y in (ELECTRODES["C3"][1] - STRIP, ELECTRODES["C3"][1] + STRIP):
         ax.axhline(y, color="green", ls="--", lw=1)
     if r["region"].any():

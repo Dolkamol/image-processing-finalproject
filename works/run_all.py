@@ -27,9 +27,10 @@ def detect(erd_map):
 
 def main():
     values = load_values()
+    maps = {key: make_map(erd) for key, erd in values.items()}
     rows = []
     for key in values:
-        img, region, point = detect(make_map(contrast(values, key)))
+        img, region, point = detect(contrast({h: maps[(key[0], key[1], h)] for h in ("left", "right")}, key[2]))
         dist = None if point is None else distances(point)
         rows.append(dict(subject=key[0], condition=key[1], hand=key[2], img=img, region=region, point=point,
                          dist=dist, pred=nearest(dist)))

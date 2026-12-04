@@ -13,19 +13,21 @@ os.chdir(Path(__file__).resolve().parent)  #work in tests folder
 SIZE = 128     #image size in pixel
 BLUR = 7       #GAussian kernel size
 SHARPEN = 0.3      #LAPlacian strength (0 = OFF)
-MASK_RADIUS = 0.9    #1.0 = full-head circle, 0.9 = only where elctrode are
+MASK_RADIUS = 0.8    #1.0 = full-head circle, 0.9 = only where elctrode are
 SUBTRACT_MEAN = True      #True = show drop relative to head average
 INTERPOLATION = "spline"    # linear, cubic, or spline
 
 grid_x, grid_y = np.meshgrid(np.linspace(-1, 1, SIZE), np.linspace(-1, 1, SIZE))    #pixrl ccoordinate
 head = grid_x ** 2 + grid_y ** 2 <= MASK_RADIUS ** 2        #TRUE inside head circle
 positions = mne.channels.make_standard_montage("standard_1005").get_positions()["ch_pos"]      #3D cap position
+# centre of the Fpz-T7-Oz-T8 ring: the montage origin is not the head centre
+_CENTRE = np.mean([positions[c] for c in ["Fpz", "T7", "Oz", "T8"]], axis=0)
 
 def flatten(channels):
     """3D cap positions -> 2D points"""
-    xyz = np.array([positions[ch] for ch in channels])
+    xyz = np.array([positions[ch] for ch in channels]) - _CENTRE
     xyz = xyz / np.linalg.norm(xyz, axis=1, keepdims=True)
-    r = np.arccos(xyz[:, 2]) / (np.pi / 2) * 0.9
+    r = np.arccos(xyz[:, 2]) / (np.pi / 2) * 0.72   # ring 10% in from the 0.9 Nasion-Inion circle
     angle = np.arctan2(xyz[:, 1], xyz[:, 0])
     return np.c_[np.cos(angle), np.sin(angle)] * r[:, None]
 
