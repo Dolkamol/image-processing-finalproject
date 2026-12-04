@@ -1,9 +1,9 @@
-# interpolationfirst_steps: one picture per panel, interpolation before contrast
+# demo: one picture per panel, interpolation before contrast
 
 Every step of the `works/` pipeline drawn for one map, interpolation before contrast. Every panel is its own PNG.
 
 ```bash
-python tests/demo_tests/interpolationfirst_steps/interpolationfirst_steps.py   # pictures in output/
+python tests/demo_tests/demo.py   # pictures in output/
 ```
 
 Case: **subject 25, real, left hand**. A correctly predicted map that still has 2 pieces after morphology, both in light blue (mean about −2.5 % and −2.8 % ERD), with strong red at C3 (colour range about ±7 % after blur). The pieces are 238 px (on C4) and 91 px (between Cz and C4), so step 10 shows the largest piece being chosen.

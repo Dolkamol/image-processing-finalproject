@@ -1,17 +1,4 @@
-"""Interpolation-first pipeline, one PNG per picture (no multi-panel figures).
 
-Every step of the works/ pipeline; every panel is saved as its own image, in the style of the
-step pictures (nose up, only C3 / Cz / C4 marked, colour bar "% ERD").
-Case: subject 25, real, left hand. A correctly predicted map that keeps 2 pieces after morphology
-(238 px on C4, 91 px between Cz and C4; mean about -2.5 and -2.8 % ERD, with strong red at C3),
-so step 10 shows the "largest connected region" choice.
-
-Mask colours: yellow = selected pixels / hotspot (same yellow as the final hotspot outline),
-red line = after closing, grey = piece that is discarded, green = central strip, lime star = centroid.
-
-Run:  python tests/demo_tests/interpolationfirst_steps/interpolationfirst_steps.py
-Pictures go to tests/demo_tests/interpolationfirst_steps/output/.
-"""
 import sys
 from pathlib import Path
 
@@ -25,24 +12,24 @@ import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
-WORKS = Path(__file__).resolve().parents[3] / "works"
+WORKS = Path(__file__).resolve().parents[2] / "works"
 sys.path.insert(0, str(WORKS))
 
-from config import BAND, BLUR, CHANNELS, EPOCH, HEAD_RADIUS, MASK_RADIUS, RUNS, SIZE, STRIP, TOP_PERCENT  # noqa: E402
-from evaluate.figures import draw  # noqa: E402
-from hotspot_detection.morphology import KERNEL, SIZE as KSIZE, _apply, close_open  # noqa: E402
-from hotspot_detection.region import largest_region  # noqa: E402
-from hotspot_detection.threshold import threshold  # noqa: E402
-from image_formation.interpolation import (AXIS, ELECTRODES, GX, GY, HEAD, XY, _CENTRE, _POS,  # noqa: E402
+from config import BAND, BLUR, CHANNELS, EPOCH, HEAD_RADIUS, MASK_RADIUS, RUNS, SIZE, STRIP, TOP_PERCENT
+from evaluate.figures import draw
+from hotspot_detection.morphology import KERNEL, SIZE as KSIZE, _apply, close_open
+from hotspot_detection.region import largest_region
+from hotspot_detection.threshold import threshold
+from image_formation.interpolation import (AXIS, ELECTRODES, GX, GY, HEAD, XY, _CENTRE, _POS,
                                            make_map)
-from image_formation.lr_contrast import contrast  # noqa: E402
-from measurement.centroid import centroid  # noqa: E402
-from measurement.distance import STEP, distances  # noqa: E402
-from predict_hand.nearest import nearest  # noqa: E402
-from preprocessing.central_strip import STRIP_AREA  # noqa: E402
-from preprocessing.gaussian_blur import blur  # noqa: E402
-from signal_processing.beta_erd import load_values  # noqa: E402
-from signal_processing.eeg_input import read_raw  # noqa: E402
+from image_formation.lr_contrast import contrast
+from measurement.centroid import centroid
+from measurement.distance import STEP, distances
+from predict_hand.nearest import nearest
+from preprocessing.central_strip import STRIP_AREA
+from preprocessing.gaussian_blur import blur
+from signal_processing.beta_erd import load_values
+from signal_processing.eeg_input import read_raw
 
 KEY = (25, "real", "left")
 SUBJECT, CONDITION, HAND = KEY
@@ -53,7 +40,7 @@ MAP_SIZE = (8, 7)
 YELLOW, RED, GREY, GREEN = "gold", "red", "dimgrey", "limegreen"
 
 
-# ---------- pipeline (interpolate each hand, then contrast the images) ----------
+
 
 def hand_maps(values, subject, condition):
     return {hand: make_map(values[(subject, condition, hand)]) for hand in ("left", "right")}
@@ -67,10 +54,10 @@ def detect(img_map):
     return img, region, point, dist
 
 
-# ---------- drawing helpers ----------
+
 
 def head(ax, all_labels=False):
-    """Head outline, nose, C3/Cz/C4 dots (all 19 electrodes when all_labels)."""
+
     ax.add_patch(plt.Circle((0, 0), HEAD_RADIUS, fill=False, color="black", lw=1.5, zorder=4))
     ax.plot([-0.08, 0, 0.08], [HEAD_RADIUS - 0.005, HEAD_RADIUS + 0.09, HEAD_RADIUS - 0.005],
             color="black", lw=1.5, zorder=4)
@@ -144,7 +131,7 @@ def map_pic(img, name, title, vmax=None, strip=False):
     save(fig, name, title)
 
 
-# ---------- steps ----------
+
 
 def step01_eeg_input():
     raw = read_raw(SUBJECT, RUNS[CONDITION])
